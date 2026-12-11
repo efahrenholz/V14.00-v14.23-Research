@@ -57,7 +57,9 @@ def is_chiaki_running():
             result = subprocess.run(["tasklist", "/FI", "IMAGENAME eq chiaki.exe"],
                                     capture_output=True, text=True, timeout=5)
         else:
-            result = subprocess.run(["pgrep", "-f", "chiaki"], capture_output=True, text=True, timeout=5)
+            # Mirror darwin (above): exact executable match. A `pgrep -f chiaki`
+            # substring also hits QtWebEngine helpers AND the keeper's own process.
+            result = subprocess.run(["pgrep", "-ix", "chiaki"], capture_output=True, text=True, timeout=5)
         return result.returncode == 0 and result.stdout.strip() != ""
     except Exception:
         return False
@@ -71,7 +73,8 @@ def kill_chiaki():
         elif system == "darwin":
             subprocess.run(["pkill", "-ix", "chiaki"], capture_output=True, timeout=5)
         else:
-            subprocess.run(["pkill", "-f", "chiaki"], capture_output=True, timeout=5)
+            # Mirror darwin (above): exact executable match, not a cmdline substring.
+            subprocess.run(["pkill", "-ix", "chiaki"], capture_output=True, timeout=5)
         time.sleep(1)
         return True
     except Exception:
