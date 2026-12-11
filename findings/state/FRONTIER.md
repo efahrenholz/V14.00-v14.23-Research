@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected).
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected). Reviewer same-day #3: which-box RESOLVED by evidence — .22 is the FW 13.00 daily-driver (SMP :10101 debug-log "FW: 13.00" + live GTA VI PPSA38500 launch matching /processes_list; 670.7GB /data matches the ps5-network-ops skill's Nov record for this console), bench is 14.00 (STATE L4672) → bench = separate dark unit (research case 2 confirmed); config-target caveat + per-console pairing consequences recorded under Fire plan.
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -126,6 +126,30 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   session: `is_chiaki_running()` uses `pgrep -f chiaki`, false-positiving on the
   keeper's own cmdline (use `pgrep -x`). Hashes: config.json `3d4c68f7…`,
   entryuaf.js `ca51178e…`, entryuaf_selftest.js `e697b5be…`.
+- **Config-target caveat + which-box RESOLUTION (research's ask → reviewer,
+  2026-12-11).** CP1–CP4 were graded against .22 — the jailbroken daily-driver,
+  not the bench. Resolved WITHOUT Erich by the console's own logs: ShadowMountPlus
+  :10101 debug-log prints **FW: 13.00** three ways ("ShadowMount+ v1.7beta12 …
+  FW: 13.00", "[SHELLCORE] resolved fw=13.00", "hooks installed: fw=13.00"), with
+  a live GTA VI launch (PPSA38500 pid=134, matching /processes_list eboot.bin) on a
+  670.7GB /data — the same console the ps5-network-ops skill tracked in Nov (FW 13.00
+  confirmed three ways; the "never accept a system update on 13.00" rule held, and
+  the ratchet means it is still 13.00). The bench is **14.00** (kern.version
+  r229834, STATE L4672) → **bench = separate, powered-off unit; research's case 2
+  confirmed by measurement.** Consequences: (1) the power-on + IP/MAC ask stands —
+  it is now the ONLY gate on the fire; (2) the dry-run stands as a chain test from
+  this box, but config.json must be re-targeted to the bench and CP1–CP4 re-graded
+  when it wakes (the WOL MAC and the chiaki regist key are per-console); (3) the
+  October regist key belongs to the daily-driver lineage (October's keeper recovered
+  a *game_crash* — games run on .21→.22), so CP2's pairing must happen AT the bench
+  (Link Device code at its TV) — a key copy cannot substitute; manual fire needed
+  neither; (4) the fire cannot ride .22 regardless: main.js gates offsets on
+  FW_VERSION (offsets_1400 vs a 13.00 console). Probe notes: pldmgr has NO firmware
+  endpoint (full endpoint set grepped from its 1MB bundle: version/list_payloads/
+  getip/history_list/autoload_*/processes_list/repository_*/set_config/abort —
+  /version = pldmgr's own 0.6.6); FTP 2121 is intermittently refused (the skill's
+  documented fd-exhaustion flakiness — 8 patient retries failed this hour, though a
+  banner answered earlier); SMP :10101 POST /api/v1/debug-log answered the question.
 
 ## Dead ledger — do not rebuild
 
