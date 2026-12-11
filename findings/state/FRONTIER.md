@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361)
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6.
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -18,7 +18,7 @@ returns, in-process arbitrary read, real syscalls from the ROP chain (shm_open, 
 RWX, UDP exfil, thr_create, AIO, IPMI). KASLR defused: kbase `0xffffffffdb000000`
 pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/#361).
 
-## Main path — the live NEXT (STATE.md L6564; never run)
+## Main path — the live NEXT (STATE.md L6564; harness BUILT + offline-verified 2026-12-11, not yet fired on console)
 
 **Concurrent entry-UAF race** (Lapse family) — the repo's own final Nov 29 verdict:
 
@@ -40,6 +40,23 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   this arm), cap=426. The .bak harnesses (actorA_sleep, actorB2, entryuaf,
   uaf_stage2b) are bench-side saves, not in the clone — but STATE.md L6440–6568
   carries the complete trigger-shape spec to rebuild from.
+- **Harness BUILT (builder, 2026-12-11) — `exploit/native/entryuaf.js`.** A
+  kernel.js-sibling `native/` module: dormant, NOT in main.js (runbook's
+  dormant-chain rule); the bench-side launcher fires it with
+  `load_script('src/native/entryuaf.js')` then `eu_run({...})`. Implements BOTH
+  arms over shared machinery — `eu_race_entry_uaf()` (this NEXT: prime pool →
+  state==2 gate → child 662 ∥ main feed across M ids → 128-class RTHDR reclaim →
+  alias + walkCounter detect → post-win handoff to the Relapse chain) and
+  `eu_df_delete_delete()` (the PROVEN 5/6 double-free, STATE L5702: count=2 →
+  settle → child 662(id0) ∥ parent 662(id0)). Knobs in `EU_DEFAULTS` (M ids,
+  K rounds, spray count, feed strategy, reqLayout, childMechanism, reclaimObject);
+  Relapse's published provisioning in `EU_TUNING`. Reuses kernel.js helpers when
+  loaded, self-contained fallback otherwise (load-order independent).
+  **Offline-verified, not console-fired:** `node tools/tests/entryuaf_selftest.js`
+  (50 assertions; fake stage + scripted fake kernel dry-runs both arms in
+  WIN/LOSE/gate-timeout) gated by `tools/test_entryuaf_selftest.py` inside the
+  526-test offline suite; `host.py` snapshots entryuaf.js with every run.
+  **The console bench is the only unknown left.**
 
 ## Dead ledger — do not rebuild
 
@@ -98,6 +115,13 @@ hangs are inherent to this bug class (Relapse's own README).
 5. **0x805b86a0 rem_ids==1 last-id decompile** — bench-side (decomp_aio/ not in the
    clone, no PS5 ghidra project here); secondary now that the concurrent arm is the
    main path.
+6. **Request-struct layout discrepancy (builder, 2026-12-11):** STATE L6181
+   (worker-park, LIVE-PROVEN, Relapse `submitBlockedRead`) says `+0x08=nbytes,
+   +0x10=sink, +0x20=readFd`; `kernel.js kernel_aio_race` says `+0x08=buffer,
+   +0x10=length` — opposite orderings, both committed. entryuaf.js defaults to the
+   PROVEN workerpark layout, beacons `req0` hex on every submit, and A/Bs via
+   `eu_run({reqLayout:'kerneljs'})`; confirm on first boot. Related erratum:
+   `kprobe.js KP_SYS.socketpair=127` contradicts core.js/kernel.js `=135` (135 used).
 
 ---
 

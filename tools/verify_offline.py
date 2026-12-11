@@ -33,6 +33,7 @@ SAFE_TEST_MODULES = (
     "tools.test_decode_fault_scan",
     "tools.test_deep_result_scanner",
     "tools.test_dns_tools",
+    "tools.test_entryuaf_selftest",
     "tools.test_evidence_pins",
     "tools.test_extract_ioctl_catalog",
     "tools.test_fault_oracle_boundary",
