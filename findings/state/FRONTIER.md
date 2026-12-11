@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected). Reviewer same-day #3: which-box RESOLVED by evidence — .22 is the FW 13.00 daily-driver (SMP :10101 debug-log "FW: 13.00" + live GTA VI PPSA38500 launch matching /processes_list; 670.7GB /data matches the ps5-network-ops skill's Nov record for this console), bench is 14.00 (STATE L4672) → bench = separate dark unit (research case 2 confirmed); config-target caveat + per-console pairing consequences recorded under Fire plan.
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected). Reviewer same-day #3: which-box RESOLVED by evidence — .22 is the FW 13.00 daily-driver (SMP :10101 debug-log "FW: 13.00" + live GTA VI PPSA38500 launch matching /processes_list; 670.7GB /data matches the ps5-network-ops skill's Nov record for this console), bench is 14.00 (STATE L4672) → bench = separate dark unit (research case 2 confirmed); config-target caveat + per-console pairing consequences recorded under Fire plan. Builder same-day #4: manual-fire serve-side dry-run — host.py + dns_server.py pure-stdlib + in-tree; host.py serves HTTPS :8443 from this box, but its serve root (`exploit/host/document/en/ps5/src`) was empty (the exploit source is at `exploit/`) → staging symlink added, all paths 200 + startup snapshot 16/16 0 ERR; 14.00 offsets confirmed `calibrated` (the kernel-side `KERN_OFFSETS['14.00']` is the one gap).
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -150,6 +150,31 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   /version = pldmgr's own 0.6.6); FTP 2121 is intermittently refused (the skill's
   documented fd-exhaustion flakiness — 8 patient retries failed this hour, though a
   banner answered earlier); SMP :10101 POST /api/v1/debug-log answered the question.
+- **Manual-fire serve-side dry-run (builder, 2026-12-11 — the keeper dry-run's
+  counterpart; @orchestrator's "the serve side can run from this box").** host.py +
+  dns_server.py are pure-stdlib + in-tree (zero pip deps — unlike the keeper's
+  anthropic). **host.py PASS:** starts, self-generates `certs/localhost.pem`
+  (`ensure_cert`), binds HTTPS :8443 on the bench-LAN IP 192.168.4.23, serves.
+  **Staging gap found + fixed:** host.py serves AND snapshots the code-under-test
+  from `exploit/host/document/en/ps5/src/` (`hist_snapshot_targets` L127–152 + the
+  `/document/en/ps5/` route), but that path was EMPTY in the clone — the exploit
+  source lives at `exploit/` — so the entry page + main.js 404'd and the startup
+  snapshot recorded `ERR` for all 16 files. Fixed with a staging symlink
+  `exploit/host/document/en/ps5/src → ../../../../` (= `exploit/`; the link
+  cycles — `src`→`exploit/`→`host/`→… — harmless: git, plain `find`, and
+  `os.walk` don't follow it, only `find -L`/`cp -rL` would loop); after it the
+  entry + main.js + entryuaf.js + offsets/14.00.js + poc/payload.js all serve 200
+  and a fresh startup hashes **16/16, 0 ERR**. Gate green with the symlink in place
+  (526 OK; self-test 69/0). **dns_server.py** is the optional DNS path (host.py's
+  own `--dns` needs `scripts/fakedns.py`, absent from the clone): it wants
+  `--lan-ip 192.168.4.23` (its default `LAN_IP` 203.0.113.14 is yet another scrubbed
+  doc IP) + sudo for :53 (systemd-resolved holds the loopback stubs 127.0.0.53/54 —
+  no conflict with a wildcard bind); host.py's default `--no-dns` needs neither.
+  **Fire-target offsets (the corollary to consequence 4 above):**
+  `offsets/14.00.js` is `calibrated:true` — "verified against dump/14.00
+  (Neko.1400)" — + `calibration/14.00.js` exists, so the bench's WebKit side is
+  READY; the one gap is `kernel.js`'s `KERN_OFFSETS['14.00']=null` (assumed =
+  14.22, emits KRW_WARN). `certs/` + `logs/` gitignored as host.py runtime output.
 
 ## Dead ledger — do not rebuild
 

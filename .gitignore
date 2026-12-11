@@ -55,3 +55,9 @@ tools/runner/supervisor.pause
 tools/runner/supervisor.stop
 tools/runner/_prompt_*
 CLAUDE.md
+
+# host.py runtime output: the self-signed serve cert + the durable event
+# history/snapshots (regenerated per box). The staging symlink under
+# document/en/ps5/src IS committed — it bridges exploit/ to the serve root.
+exploit/host/certs/
+exploit/host/logs/
