@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place.
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected).
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -114,6 +114,18 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   (Chiaki screen + controller over LAN, WOL wake, screenshot-based crash/freeze
   detection, auto-relaunch, REST API; real committed logs since 2026-10-20) and
   run the fire as a supervised overnight iteration.
+- **Keeper dry-run (builder, 2026-12-11 — reviewer condition #3; against
+  192.168.4.22, the live console @hermes found, PROVISIONAL pending which-box).**
+  CP1 WOL/power **PASS** (.22 awake, `run.py wake` → "Wake: success"; WOL is a raw
+  UDP socket in power/wake.py — the `wakeonlan` package is NOT required).
+  CP2 chiaki **installed, not connected** (`chiaki` 2.2.0/apt → /usr/bin/chiaki,
+  found by find_chiaki_binary; unpaired from this box — the one-time pairing or the
+  October machine's regist key is the remaining step). CP3 REST :8888 **PASS**
+  (`run.py api` → /status 200 `{ps5:awake, controller:true}`). CP4 probe 9026
+  **closed** (expected — opens when the fire's probe runs). Keeper nit for the fire
+  session: `is_chiaki_running()` uses `pgrep -f chiaki`, false-positiving on the
+  keeper's own cmdline (use `pgrep -x`). Hashes: config.json `3d4c68f7…`,
+  entryuaf.js `ca51178e…`, entryuaf_selftest.js `e697b5be…`.
 
 ## Dead ledger — do not rebuild
 

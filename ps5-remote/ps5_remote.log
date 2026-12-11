@@ -1,2 +1,6 @@
 2026-10-19 22:59:31,282 ps5remote.capture ERROR Screenshot failed
 2026-10-19 23:08:04,206 ps5remote.capture ERROR Screenshot failed
+2026-12-11 10:11:03,309 ps5remote.power INFO PS5 already awake (state=awake)
+2026-12-11 10:11:08,342 ps5remote.controller INFO Chiaki controller ready (linux)
+2026-12-11 10:11:08,344 ps5remote.api INFO API server on http://0.0.0.0:8888
+2026-12-11 10:11:15,274 ps5remote.api INFO "GET /status HTTP/1.1" 200 -

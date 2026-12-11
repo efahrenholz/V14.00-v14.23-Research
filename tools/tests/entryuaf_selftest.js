@@ -240,7 +240,7 @@ function makeSandbox(opts) {
     'eu_aio_init', 'eu_write_request', 'eu_request_fields', 'eu_submit_blocked_reads',
     'eu_read_ids', 'eu_hex_bytes', 'eu_poll', 'eu_wait', 'eu_delete', 'eu_cancel', 'eu_prime_pool',
     'eu_next_slot', 'eu_rthdr_spray', 'eu_detect_alias', 'eu_read_walk_counter',
-    'eu_reclaim', 'eu_result_distribution',
+    'eu_reclaim', 'eu_result_distribution', 'eu_check_sink',
     'eu_feed', 'eu_state2_gate', 'eu_race_entry_uaf', 'eu_df_delete_delete', 'eu_run', 'eu_postWin',
   ];
 
@@ -655,6 +655,32 @@ console.log('== entryuaf.js offline self-test ==\n');
     /reclaim=rthdr58/.test(run.data) && /sprayPhase=postPoll/.test(run.data) &&
     /waiters=18 requests=13/.test(run.data),
     run ? run.data.slice(0, 100) : 'missing');
+}
+
+// --- T21: completion-time sink check (@reviewer's #6 precision) -------------
+{
+  const sb = makeSandbox();
+  const eu = sb.eu;
+  const sink = sb.malloc(0x40);
+  sb.w32(sink, 0x42424242); // simulate the kernel's completion write landing in our sink
+  const b = eu.eu_check_sink(sink, 'unit');
+  expect('T21 eu_check_sink reads the completion byte + grades layout_ok',
+    b === 0x42 && !!findBeacon(sb.beacons, 'EU_SINK', /unit\|completion_byte=0x42\|layout_ok_at_completion/),
+    'ok path');
+  const sink2 = sb.malloc(0x40);
+  const b2 = eu.eu_check_sink(sink2, 'unit2');
+  expect('T21 eu_check_sink beacons EMPTY when completion wrote elsewhere',
+    b2 === 0 && !!findBeacon(sb.beacons, 'EU_SINK', /EMPTY/), 'empty path');
+  // wired into both arms. The emu does not simulate the AIO completion write, so
+  // the race/DF sinks read empty -- the assertion is that the check RUNS + beacons.
+  const sbR = makeSandbox({ aliasMode: 'fixed' });
+  sbR.eu.eu_race_entry_uaf({ ids: 4, deleteRounds: 2, sprayCount: 8 });
+  expect('T21 race arm checks the sink at completion',
+    !!findBeacon(sbR.beacons, 'EU_SINK', /race/), 'wired in eu_race_entry_uaf');
+  const sbD = makeSandbox({ aliasMode: 'fixed' });
+  sbD.eu.eu_df_delete_delete({ deleteDeleteCount: 2, sprayCount: 8 });
+  expect('T21 DF arm checks the sink at completion',
+    !!findBeacon(sbD.beacons, 'EU_SINK', /df/), 'wired in eu_df_delete_delete');
 }
 
 // ---------------------------------------------------------------------------
