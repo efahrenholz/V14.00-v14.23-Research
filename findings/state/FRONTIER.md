@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6.
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed).
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -100,28 +100,59 @@ KRW → VMMCALL/HV bypass → W^X/XOM off → debug menu. Tethered-only regardle
 discipline + half-memory mode — `findings/kernel/console_iteration_runbook_2026-12-04.md`;
 hangs are inherent to this bug class (Relapse's own README).
 
-## Open reconciliation items (offline; @reviewer)
+## Reconciliation items — reviewer pass 2026-12-11 (status)
 
-1. **TSV (#358) vs STATE working names** at 0x805bd3c0 and 0x805bd880 — one naming
-   pass is wrong; disasm check before symbol binding (precedent: 805a2a10
-   "aio_obj_lock" mislabel — it's a flag read `*(obj+0x22)&1`).
-2. **sys_662.md EBUSY-gate tie-out** across lineages (13.60 static, carrier base
-   0xffffffff8a9c0000 / 14.22 static / 14.00 live).
-3. **PROGRESS_AUDIT.md table stale:** rows sum 85, Total row says 75, prose +
-   progress.json say 90/100 (userland_exec 12/12).
-4. **Dec 5 poc batch (662/666 "always −1") vs Nov 29 run_chain (real return
-   values)** — Dec 5's own gap audit proved that batch's syscall-622 layout wrong;
-   run_chain is the proven driver.
-5. **0x805b86a0 rem_ids==1 last-id decompile** — bench-side (decomp_aio/ not in the
-   clone, no PS5 ghidra project here); secondary now that the concurrent arm is the
-   main path.
-6. **Request-struct layout discrepancy (builder, 2026-12-11):** STATE L6181
-   (worker-park, LIVE-PROVEN, Relapse `submitBlockedRead`) says `+0x08=nbytes,
-   +0x10=sink, +0x20=readFd`; `kernel.js kernel_aio_race` says `+0x08=buffer,
-   +0x10=length` — opposite orderings, both committed. entryuaf.js defaults to the
-   PROVEN workerpark layout, beacons `req0` hex on every submit, and A/Bs via
-   `eu_run({reqLayout:'kerneljs'})`; confirm on first boot. Related erratum:
-   `kprobe.js KP_SYS.socketpair=127` contradicts core.js/kernel.js `=135` (135 used).
+1. **TSV (#358) vs STATE working names** at 0x805bd3c0 / 0x805bd880 — RESOLVED by
+   provenance; one bench disasm confirmation remains. The TSV's own commit rule:
+   names = "FreeBSD 11.0 symbol matching (814 exact) plus LLM-assisted naming of
+   the remainder; treat non-FreeBSD names as descriptive aids, not verified
+   upstream symbols" (+ four subagent rename waves). The TSV has NO rows for 9 of
+   the 12 AIO-cluster addresses; its two contradictions are non-FreeBSD descriptive
+   names, while STATE + verified_offsets_14.22.md agree behaviorally (aioobj_free_req
+   @805bd3c0, group teardown, zero +0x50 refs; completion worker @805bd880 takes
+   only lockmgr(entry+0x20) + the global cv). Where the TSV does name the cluster
+   it agrees with STATE (0x805bcc90 = aio_free_queue_entry). BIND: STATE's
+   behavior-traced names; the final disasm check rides along with the bench fire
+   (kernel_named.i64 / decomp_aio/ are bench-side, not in the clone).
+2. **sys_662.md EBUSY-gate tie-out** — RESOLVED. Gate semantics agree across all
+   three lineages: the per-id result tests state ∈ {3,4} + completion flag +0xc +
+   active waiter/link +0x50, bracketed by sync on request+0x20; busy → 0x80020010
+   as a per-id result word SEPARATE from the syscall-level return (13.60 static,
+   carrier base 0xffffffff8a9c0000; the trampoline-window caveat is documented in
+   sys_662.md itself — body recovered as adjacent_3af920). 14.22 static agrees
+   (662 accepts state 3/4). 14.00 live agrees (0x80020010 on a waited id — Actor B
+   v1, every landing; "AIO not in deletable state 3/4" first-landing beacons).
+   EBUSY is keyed on entry state + waiter link, NOT the worker's in-use flag.
+3. **PROGRESS_AUDIT.md table stale** — FIXED (2026-12-11). The stale rows summed
+   to 87 (not 85): the userland row (9/12) and Total (75) were pre-re-score
+   leftovers while prose + progress.json said 90. Synced the table AND four stale
+   "Individual checks" blocks to progress.json (userland 12/12; validated-vuln
+   8/10; kernel R/W 6/10 with the on-device check at 0; chain in-code check 4/4).
+   Rows now sum to 90 = Total = prose = JSON = README meter; render_progress
+   --check and the 526-test offline suite pass after the edit.
+4. **Dec 5 poc batch "always −1" vs Nov 29 run_chain real returns** — RESOLVED in
+   favor of run_chain. The repo has a documented "always −1" artifact class:
+   KEVENT_TIMEOUT_VARIABLE ("one argument shape from one probe section, then
+   generalized to the number") and AIO_RANGE_14_10_EVIDENCE's own 2026-10-23
+   CORRECTION (662/664/666/669 all work; 352-series captures; the 0x8b4c78d0
+   boot-tunable gate on 14.10). Nov 29 run_chain on 14.00 produced real per-id
+   result words (EBUSY 0x80020010 on the waited id, every landing) matching the
+   sys_662.md gate. STATUS.md L209's "credential-based state routing" is a hedged
+   hypothesis undercut by run_chain driving 662/666 from the same sandbox —
+   superseded, not deleted.
+5. **0x805b86a0 rem_ids==1 last-id decompile** — OPEN, bench-side by construction
+   (decomp_aio/ + kernel_named.i64 not in the clone; the TSV has no row for
+   805b86a0 either). Secondary: the concurrent entry-UAF arm is the main path.
+6. **Request-struct layout + socketpair erratum** — HALF RESOLVED. socketpair=135
+   now has four artifacts behind it (13.60 sysent CSV `135,socketpair`; core.js
+   0x87; kernel.js SYS=135; live use — STATE's worker-park primitive records
+   `socketpair 0x87` and DISCOVERIES' 2026-12-04 ROP probes ran socketpair(135));
+   kprobe.js's 127 is setregid's 13.60 slot — patched to 135 (2026-12-11).
+   reqLayout gains a THIRD live corroboration for the workerpark default:
+   DISCOVERIES.md 2026-12-05 records "AIO request struct: fd at +0x20, buf at
+   +0x00, nbytes at +0x08" (+0x08=nbytes and +0x20=fd match STATE L6181's
+   workerpark layout; kernel.js's +0x08=buffer does not). The first-boot A/B
+   (`eu_run({reqLayout:'kerneljs'})`, req0 hex beacons) stays as belt-and-braces.
 
 ---
 

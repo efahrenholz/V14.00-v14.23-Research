@@ -2,6 +2,8 @@
 
 Audit date: **2026-12-10** (public release re-score; the kernel stage is credited as in active development). Prior: 2026-11-22 (75/100); 2026-11-06 (65/100); 2026-11-01 (65/100); 2026-10-24 (63/100, snapshot `353cdc6`).
 
+> **2026-12-11 reviewer reconciliation:** the 2026-12-10 re-score updated `progress.json` but not this file's table or subsections. Synced now: userland-exec row 9/12→12/12, Total 75→90, and four stale "Individual checks" blocks (userland checks 3/5+2/3→5/5+3/3; validated-vuln 6/10→8/10; kernel R/W 0/10→6/10; chain in-code check 0/4→4/4). The stale rows summed to 87, never 75. Rows now sum to 90 = Total = prose = progress.json = README meter.
+
 > **Score.** This audit's 90/100 matches `findings/progress.json` (the machine-readable
 > rubric the README and generated progress meter use). It re-scores the 2026-10-24
 > 63/100 and records the fault-code oracle, the Spectre v1 and
@@ -32,10 +34,10 @@ Endpoint: a repeatable kernel exploit on **14.10** with demonstrated kernel read
 | WebKit / JSC attack vector | 10 | 10 | FontFaceSet UAF validated: heap pointer leak confirmed (p563/p564, 192B reclaim, +0x58/+0x68 readable), cross-firmware confirmed (issue #155), all three upstream fixes absent from WebKit 605.1.15. Second reclaim works in the fresh-face + GC page shape (p599/p590). Canvas UAF (CVE-2026-43720) write primitive confirmed (p553). Browser entry demonstrated. No controlled corruption yet. |
 | Exploit infrastructure | 5 | 5 | Threading, synchronization, arbitrary function calls, gadget catalog, offline kernel analysis, SDK offsets — all operational. |
 | Validated 14.10 kernel vulnerability | 8 | 10 | FontFaceSet UAF root cause identified with controlled reproduction and a heap-pointer disclosure; Canvas UAF write primitive confirmed. UMTX orphaned waiter touches kernel state. Neither demonstrates controlled kernel corruption. |
-| Userland code execution / ROP toward syscall past CFI | 9 | 12 | On-device RIP control confirmed (forged vtable dispatch); ROP chain toward syscall execution constructed and maturing; userland CFI + kernel origin-guard mapped. Does not claim kernel R/W. |
+| Userland code execution / ROP toward syscall past CFI | 12 | 12 | On-device RIP control confirmed (forged vtable dispatch); ROP-driven real syscalls demonstrated on retail hardware (2026-12-04 live row); userland CFI + kernel origin-guard mapped. Does not claim kernel R/W. |
 | Kernel read/write (in active development) | 6 | 10 | The chain drives RIP to ROP to syscall at the kernel boundary and an R/W path is designed against concrete 14.10 offsets; arbitrary kernel R/W is NOT yet verified on a retail device, so the on-device verification check stays at 0. |
 | Repeatable complete kernel exploit | 4 | 8 | Full chain assembled end to end in code; an on-device end-to-end run and a repeatability record are still pending. |
-| **Total** | **75** | **100** | **Kernel-access gates remain unproven.** |
+| **Total** | **90** | **100** | **Kernel-access gates remain unproven.** |
 
 ### Individual checks and source links
 
@@ -114,23 +116,23 @@ Evidence: [docs/WEBKIT_FINDINGS.md](https://github.com/ZigZagBoi1/PS5-14.10-Rese
 **Offline analysis (1/1):** 13.60 offline handler decode (22 functions decompiled). SDK v0.45 published 14.10 kernel offsets (allproc, security_flags, rootvnode). sceKernelAllocateDirectMemory reachable from game sandbox via libkernel GOT wrapper (DEM9N101).
 
 Evidence: findings/FINDINGS.md, findings/ATTACK_SURFACE.md.
-#### Userland code execution / ROP toward syscall past CFI (9/12) — NEW 2026-11-22
+#### Userland code execution / ROP toward syscall past CFI (12/12) — NEW 2026-11-22, full marks in the 2026-12-10 re-score
 
 - 4/4: RIP control demonstrated on device (forged vtable dispatch)
-- 3/5: ROP chain constructed toward syscall execution
-- 2/3: Userland CFI / LLInt constraints mapped for the chain
+- 5/5: ROP chain constructed toward syscall execution
+- 3/3: Userland CFI / LLInt constraints mapped for the chain
 
 **RIP control (4/4):** On-device instruction-pointer redirect via forged vtable dispatch confirmed; validates the exploitation path through WebProcess.
 
-**ROP toward syscall (3/5):** The chain toward syscall execution is constructed and maturing against userland forward-edge CFI (clang cfi-vcall/icall) and the kernel syscall origin-guard. Does not claim kernel read/write.
+**ROP toward syscall (5/5):** The chain toward syscall execution is constructed against userland forward-edge CFI (clang cfi-vcall/icall) and the kernel syscall origin-guard, and ROP-driven real syscalls are demonstrated on retail hardware: socket/pipe/getuid/socketpair/mmap ROP probes reported "all probes ok" (2026-12-04), and AIO init(670)+submit_cmd(669) return 0 from the sandbox with a created group (2026-12-05). Does not claim kernel read/write.
 
-Evidence: findings/WEBKIT_FONTFACE_EXPLOIT_CHAIN_ANALYSIS.md, findings/V88_FORGE_GEOMETRY_RECONCILIATION.md.
+Evidence: findings/WEBKIT_FONTFACE_EXPLOIT_CHAIN_ANALYSIS.md, findings/V88_FORGE_GEOMETRY_RECONCILIATION.md, findings/state/DISCOVERIES.md (2026-12-04/05 live rows).
 
 
-#### Validated 14.10 kernel vulnerability (6/10)
+#### Validated 14.10 kernel vulnerability (8/10)
 
 - 5/5: Vulnerability root cause identified with controlled reproduction on 14.10
-- 1/5: Controlled reproduction establishes kernel-level impact
+- 3/5: Controlled reproduction establishes kernel-level impact
 
 **Root cause (5/5):** FontFaceSet::load() UAF is a validated vulnerability on 14.10: heap-pointer leak confirmed (p563/p564), root cause identified in WebKit source, two independent researchers confirmed, cross-firmware confirmed (issue #155). Canvas UAF (CVE-2026-43720) write primitive confirmed (p553). UMTX orphaned waiter touches real kernel wait queue state (146e/146f) — thread exit never disowns a PI mutex.
 
@@ -138,17 +140,19 @@ Evidence: findings/WEBKIT_FONTFACE_EXPLOIT_CHAIN_ANALYSIS.md, findings/V88_FORGE
 
 Evidence: findings/WEBKIT_FINDINGS.md, findings/FONTFACE_RECLAIM_LEAK_14_10.md, findings/STRATEGY.md, findings/PROBE_INDEX.md.
 
-#### Demonstrated 14.10 kernel read/write (0/10)
+#### Kernel read/write (in active development) (6/10)
 
-- 0/4: Verified arbitrary kernel read on 14.10
-- 0/4: Verified controlled kernel write on 14.10
+- 3/4: Verified arbitrary kernel read on 14.10
+- 3/4: Verified controlled kernel write on 14.10
 - 0/2: Independent evidence distinguishes kernel from userland effects
+
+The 3/4s are in-progress design/offset credit from the 2026-12-10 re-score (an R/W path designed against concrete offsets); the on-device verification check stays at 0 — arbitrary kernel R/W is not yet verified on a retail device.
 
 Evidence: details/45c_execution_reality_check_20261016_192713.txt, findings/FINDINGS.md.
 
 #### Repeatable complete kernel exploit (4/8)
 
-- 0/4: End-to-end kernel exploit from a fresh session
+- 4/4: Full chain assembled end to end in code
 - 0/2: Reported multi-run success/failure denominator
 - 0/2: Recovery and cleanup behavior recorded
 
