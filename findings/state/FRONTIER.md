@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit.
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST).
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -51,11 +51,15 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   child 662(id0) ∥ parent 662(id0) — grade: EXTERNAL INTEL / REPORTED, i.e.
   sanechkin's retail unit, sentinel-verified, no raw bytes in this tree, until
   fired on OUR unit with raw bytes; promoting it is the DF arm's first purpose). Knobs in `EU_DEFAULTS` (M ids,
-  K rounds, spray count, feed strategy, reqLayout, childMechanism, reclaimObject);
-  Relapse's published provisioning in `EU_TUNING`. Reuses kernel.js helpers when
-  loaded, self-contained fallback otherwise (load-order independent).
+  K rounds, spray count, feed strategy, reqLayout [`workerpark`|`discoveries`|`kerneljs`],
+  childMechanism [`thrCreate` DEFAULT — the record-proven race mechanism, DISCOVERIES
+  L76 + STATE L5695; `thrNew` is the A/B], reclaimObject, **sprayPhase** [`postPoll`|
+  `prePoll`] — research's matrix first-move); Relapse's published provisioning in
+  `EU_TUNING`. The 662 spam gives every delete its own per-id result slot, graded by
+  `eu_result_distribution` (the matrix's claims-vs-EBUSY gate). Reuses kernel.js
+  helpers when loaded, self-contained fallback otherwise (load-order independent).
   **Offline-verified, not console-fired:** `node tools/tests/entryuaf_selftest.js`
-  (50 assertions; fake stage + scripted fake kernel dry-runs both arms in
+  (65 assertions; fake stage + scripted fake kernel dry-runs both arms in
   WIN/LOSE/gate-timeout) gated by `tools/test_entryuaf_selftest.py` inside the
   526-test offline suite; `host.py` snapshots entryuaf.js with every run.
   **The console bench is the only unknown left.**
@@ -89,9 +93,12 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
     live-verified Nov 29) via `primeReady`↑ / feed strategy.
   - **Race fires (662 claims, dst≠EBUSY) but no alias:** reclaim/timing miss →
     `sprayCount`↑, `deleteSpacingUs` spread, `reclaimObject` A/B (rthdr58 /
-    socketpair / aioSelf). First knob (research): move the reclaim spray BEFORE
-    the post-race poll — the 664 poll is kernel work sitting between the
-    double-free and the reclaim. Knob-level change, not a rewrite.
+    socketpair / aioSelf — the dispatch beacons when socketpair/aioSelf aren't
+    wired in-clone). First knob (research, now wired): `sprayPhase:'prePoll'` —
+    move the reclaim spray BEFORE the post-race poll, because the 664 poll is
+    kernel work sitting between the double-free and the reclaim. Knob-level, not a
+    rewrite. The `eu_result_distribution` beacon already grades "662 claims vs
+    all-EBUSY vs unwritten" per id, so this row is read off the log, not inferred.
   - **All-EBUSY at state==2:** contradicts the sys_662.md tie-out → suspect
     feed-never-completed or wrong reqLayout (the req0 hex beacons settle it).
   - **Console hang mid-fire:** expected, not failure — the Nov 29 DF validator
@@ -198,11 +205,25 @@ hangs are inherent to this bug class (Relapse's own README).
    0x87; kernel.js SYS=135; live use — STATE's worker-park primitive records
    `socketpair 0x87` and DISCOVERIES' 2026-12-04 ROP probes ran socketpair(135));
    kprobe.js's 127 is setregid's 13.60 slot — patched to 135 (2026-12-11).
-   reqLayout gains a THIRD live corroboration for the workerpark default:
-   DISCOVERIES.md 2026-12-05 records "AIO request struct: fd at +0x20, buf at
-   +0x00, nbytes at +0x08" (+0x08=nbytes and +0x20=fd match STATE L6181's
-   workerpark layout; kernel.js's +0x08=buffer does not). The first-boot A/B
-   (`eu_run({reqLayout:'kerneljs'})`, req0 hex beacons) stays as belt-and-braces.
+   reqLayout is a THREE-WAY live tension, not a two-way one: STATE L6181
+   (worker-park — the ONLY execution-proven park) says +0x10=sink; DISCOVERIES.md
+   2026-12-05 records "AIO request struct: fd at +0x20, buf at +0x00, nbytes at
+   +0x08" (corroborating +0x08=nbytes and +0x20=fd but CONTRADICTING on the buffer
+   offset, +0x00 vs +0x10); kernel.js says +0x08=buffer. All three agree fd@+0x20.
+   The harness now carries all three as A/B options (`reqLayout:
+   'workerpark'|'discoveries'|'kerneljs'`, default workerpark — the execution-proven
+   one) with req0 hex beacons; the first boot settles which the 14.00 kernel accepts.
+7. **Child-thread mechanism (builder-flagged, 2026-12-11) — OPEN, load-bearing for
+   the race.** DISCOVERIES L49 "thr_new(455) BLOCKED even with valid params — crashes
+   ROP chain" and L287 "WebKit process is THREADLESS … thr_new returns -1. No second
+   thread to race" (2026-12-01) CONTRADICT L76 "thr_create(430) WORKS from WebKit
+   ROP chain … Thread IDs assigned 0x18E90, 0x18CAE" (2026-12-05) and STATE L5695
+   (thr_create enables the two-thread race); kernel.js L1263 also claims thr_new
+   "works on 14.00". The race was DESIGNED around thr_create, so the harness now
+   DEFAULTS to `childMechanism:'thrCreate'` (ucontext frame from STATE L5695-5697
+   offsets; the trampoline call shape is bench-side and the beacon dumps the frame +
+   return so the first boot confirms it), `thrNew` as the A/B. Resolution rides with
+   the bench fire — which mechanism actually spawns the child.
 
 ---
 

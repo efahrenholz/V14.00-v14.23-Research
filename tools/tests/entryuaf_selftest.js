@@ -20,12 +20,16 @@
  * A tail appended before evaluation exports the module's globals onto
  * globalThis so the assertions can reach them.
  *
- * That gives two tiers of coverage:
+ * That gives three tiers of coverage:
  *   1. PURE builders (chain emission, request field map, delete-spam plan,
  *      slot allocator) verified byte-for-byte against the record.
  *   2. FULL DRY RUNS of eu_race_entry_uaf (the live NEXT) and
  *      eu_df_delete_delete (the proven 5/6 double-free) in WIN and LOSE
  *      modes, asserting the beacon sequence and the emitted ROP chain.
+ *   3. The fire-readiness additions (T15-T20): the thrCreate ucontext spawn
+ *      arm (the record-proven race mechanism), the discoveries request layout,
+ *      the sprayPhase knob, the 662 result distribution, the reclaim dispatch,
+ *      and the RUN config beacon.
  */
 'use strict';
 
@@ -136,8 +140,9 @@ function makeSandbox(opts) {
       case S.aio_init:
         return 0;
       case S.thr_new:
-      case S.thr_create:
         return 0;
+      case S.thr_create:
+        return -1; // L76: PS5's normal SUCCESS convention is -1 in rax
       case S.submit: {
         const [, , count, , idsAddr] = args;
         for (let i = 0; i < count; i++) w32(idsAddr + i * 4, 0x2000 + i * 0x100);
@@ -230,10 +235,12 @@ function makeSandbox(opts) {
   const EXPORTS = [
     'EU_SYS', 'EU_AIO', 'EU_TUNING', 'EU_DEFAULTS', 'EU_UTS',
     'eu_syscall', 'eu_errno', 'eu_hex', 'eu_beacon',
-    'eu_build_child_chain', 'eu_build_delete_spam', 'eu_copy_to', 'eu_spawn_child',
+    'eu_build_child_chain', 'eu_build_delete_spam', 'eu_copy_to',
+    'eu_child_stack', 'eu_spawn_child', 'eu_spawn_child_thrNew', 'eu_spawn_child_thrCreate',
     'eu_aio_init', 'eu_write_request', 'eu_request_fields', 'eu_submit_blocked_reads',
     'eu_read_ids', 'eu_hex_bytes', 'eu_poll', 'eu_wait', 'eu_delete', 'eu_cancel', 'eu_prime_pool',
     'eu_next_slot', 'eu_rthdr_spray', 'eu_detect_alias', 'eu_read_walk_counter',
+    'eu_reclaim', 'eu_result_distribution',
     'eu_feed', 'eu_state2_gate', 'eu_race_entry_uaf', 'eu_df_delete_delete', 'eu_run', 'eu_postWin',
   ];
 
@@ -380,9 +387,9 @@ console.log('== entryuaf.js offline self-test ==\n');
   const spam = eu.eu_build_delete_spam(ids, addrs, 0x4100, 2, 0, 0x4200);
   expect('T7 spam = rounds x ids, no sleeps when spacing=0',
     spam.length === 6, spam.length + ' calls');
-  expect('T7 every spam call is a 662(id,1,res)',
-    spam.every((c) => c.rax === 662 && c.address === t.syscall_wrapper && c.args[1] === 1 && c.args[2] === 0x4100),
-    'rax=662 count=1');
+  expect('T7 every spam call is a 662(id,1,res+n*4) -- distinct per-id result slot',
+    spam.every((c, n) => c.rax === 662 && c.address === t.syscall_wrapper && c.args[1] === 1 && c.args[2] === 0x4100 + n * 4),
+    'rax=662 count=1 res=base+n*4');
   const spam2 = eu.eu_build_delete_spam(ids, addrs, 0x4100, 3, 100, 0x4200);
   const dels = spam2.filter((c) => c.rax === 662);
   const sleeps = spam2.filter((c) => c.rax === 240);
@@ -526,13 +533,128 @@ console.log('== entryuaf.js offline self-test ==\n');
   // evaluates, and eu_spawn_child / eu_syscall must defer to them.
   const sb = makeSandbox({ aliasMode: 'fixed', withKernelJs: true });
   const eu = sb.eu;
-  const child = eu.eu_spawn_child([{ rax: 662, address: sb.targets.syscall_wrapper, args: [1, 1, 2] }]);
-  expect('T14 defers to kernel.js kernel_create_racer_thread when loaded',
+  // Request 'thrNew' to exercise the kernel.js defer (the DEFAULT is now
+  // 'thrCreate', which builds its own ucontext and does not defer).
+  const child = eu.eu_spawn_child([{ rax: 662, address: sb.targets.syscall_wrapper, args: [1, 1, 2] }], 'thrNew');
+  expect('T14 thrNew defers to kernel.js kernel_create_racer_thread when loaded',
     child && child.tid === 4242, child ? 'tid=' + child.tid : 'null');
   expect('T14 beacon records the kernel.js child mechanism',
     !!findBeacon(sb.beacons, 'EU_CHILD', /mech=kerneljs_thrnew/), 'mechanism knob');
+  // the DEFAULT (thrCreate) must NOT defer even with kernel.js loaded -- the
+  // mechanism knob wins over load-order.
+  const childTC = eu.eu_spawn_child([{ rax: 662, address: sb.targets.syscall_wrapper, args: [1, 1, 2] }]);
+  expect('T14 default (thrCreate) ignores the kernel.js defer -- knob wins',
+    childTC && childTC.mech === 'thrCreate', childTC ? 'mech=' + childTC.mech : 'null');
   expect('T14 eu_syscall defers to kern_syscall', eu.eu_syscall(662, [0x209f, 1, 0]) === 0,
     'deferred driver returns the emulated 662 result');
+}
+
+// --- T15: thrCreate spawn arm (the record-proven race mechanism) -------------
+{
+  const sb = makeSandbox({ aliasMode: 'fixed' });
+  const eu = sb.eu;
+  const t = sb.targets;
+  const child = eu.eu_spawn_child(
+    [{ rax: 662, address: t.syscall_wrapper, args: [1, 1, 2] }], 'thrCreate');
+  expect('T15 thrCreate arm spawns (thr_create -1 = PS5 success, L76)',
+    child && child.mech === 'thrCreate', child ? 'mech=' + child.mech + ' tid=' + child.tid : 'null');
+  // the ucontext frame carries the galberik greg offsets (STATE L5695-5697)
+  const frame = child.frame;
+  expect('T15 ucontext frame: RIP@0xe0=pop_rsp, MAGIC@0x108=0x480 (STATE L5695)',
+    sb.stage_view.getBigUint64(frame + eu.EU_UTS.RIP_OFF, true) === BigInt(t.pop_rsp) &&
+    sb.stage_view.getBigUint64(frame + eu.EU_UTS.MAGIC_OFF, true) === BigInt(eu.EU_UTS.MAGIC),
+    'frame@0x' + frame.toString(16));
+  const tc = sb.syscalls.filter((c) => c.sys === 430);
+  expect('T15 thr_create(430) issued once with the frame as arg0',
+    tc.length === 1 && tc[0].args[0] === frame, 'sys 430 x1');
+  expect('T15 CHILD beacon names the thrCreate mechanism',
+    !!findBeacon(sb.beacons, 'EU_CHILD', /mech=thrCreate/), 'mech beacon');
+  // the child chain still lands on the mmap'd stack (eu_child_stack is shared)
+  const chainAddr = MMAP_RET + 0x200;
+  expect('T15 thrCreate child chain on the stack carries the 662',
+    sb.stage_view.getUint32(chainAddr + 8, true) === 662, 'rax slot at chain+8');
+}
+
+// --- T16: discoveries request layout (DISCOVERIES L78, buf@+0x00) -----------
+{
+  const sb = makeSandbox();
+  const eu = sb.eu;
+  const d = eu.eu_request_fields('discoveries', 1, 0xBEEF, 7);
+  expect('T16 discoveries layout: +0x00=buf +0x08=nbytes +0x20=fd (DISCOVERIES L78)',
+    d.nbytesOff === 0x08 && d.sinkOff === 0x00 && d.fdOff === 0x20 && d.layout === 'discoveries',
+    JSON.stringify({ n: d.nbytesOff, s: d.sinkOff, f: d.fdOff }));
+  const reqs = sb.malloc(0x28);
+  eu.eu_write_request(reqs, 0, { nbytes: 1, sink: 0xBEEF, readFd: 7, layout: 'discoveries' });
+  expect('T16 writer emits discoveries bytes (buf@+0x00, not +0x10)',
+    sb.stage_view.getUint32(reqs + 0x00, true) === 0xBEEF &&
+    sb.stage_view.getUint32(reqs + 0x08, true) === 1 &&
+    sb.stage_view.getUint32(reqs + 0x20, true) === 7 &&
+    sb.stage_view.getUint32(reqs + 0x10, true) === 0, 'buf/nbytes/fd, +0x10 clear');
+}
+
+// --- T17: sprayPhase knob (@research's first-move) --------------------------
+{
+  function reclaimVsPostPoll(sprayPhase) {
+    const sb = makeSandbox({ aliasMode: 'fixed' });
+    sb.eu.eu_race_entry_uaf({ ids: 4, deleteRounds: 2, sprayCount: 8, sprayPhase: sprayPhase });
+    const b = sb.beacons;
+    return {
+      reclaimIdx: b.findIndex((x) => x.tag === 'EU_RECLAIM'),
+      postIdx: b.findIndex((x) => x.tag === 'EU_RACE' && /^post poll/.test(x.data)),
+    };
+  }
+  const post = reclaimVsPostPoll('postPoll');
+  expect('T17 sprayPhase=postPoll (default): reclaim AFTER the post-race poll',
+    post.reclaimIdx !== -1 && post.postIdx !== -1 && post.reclaimIdx > post.postIdx,
+    'reclaim@' + post.reclaimIdx + ' postPoll@' + post.postIdx);
+  const pre = reclaimVsPostPoll('prePoll');
+  expect('T17 sprayPhase=prePoll: reclaim BEFORE the post-race poll (first move)',
+    pre.reclaimIdx !== -1 && pre.postIdx !== -1 && pre.reclaimIdx < pre.postIdx,
+    'reclaim@' + pre.reclaimIdx + ' postPoll@' + pre.postIdx);
+}
+
+// --- T18: eu_result_distribution (the matrix's claims-vs-EBUSY gate) --------
+{
+  const sb = makeSandbox();
+  const eu = sb.eu;
+  const resAddr = sb.malloc(8 * 4);
+  const words = [0, 0, eu.EU_AIO.EBUSY, eu.EU_AIO.EBUSY, eu.EU_AIO.EBUSY,
+    eu.EU_AIO.ID_INVALID, eu.EU_AIO.RES_SENTINEL, 0x1234];
+  words.forEach((w, i) => sb.w32(resAddr + i * 4, w));
+  const d = eu.eu_result_distribution(resAddr, 8);
+  expect('T18 distribution grades del/ebusy/invalid/unwritten/other',
+    d.deleted === 2 && d.ebusy === 3 && d.invalid === 1 && d.unwritten === 1 && d.other === 1,
+    JSON.stringify(d));
+  expect('T18 distribution beaconed (EU_662 dist)',
+    !!findBeacon(sb.beacons, 'EU_662', /dist del=2\|ebusy=3/), 'grade beacon');
+  // the race arm wires it end to end: 160 deletes -> a distribution beacon
+  const sb2 = makeSandbox({ aliasMode: 'fixed' });
+  sb2.eu.eu_race_entry_uaf({ ids: 8, deleteRounds: 20, sprayCount: 8 });
+  const dist = findBeacon(sb2.beacons, 'EU_662', /of=160/);
+  expect('T18 race arm beacons the 160-delete distribution', !!dist,
+    dist ? dist.data.slice(0, 70) : 'missing');
+}
+
+// --- T19: reclaim dispatch honesty (reclaimObject gap beaconed) -------------
+{
+  const sb = makeSandbox({ aliasMode: 'fixed' });
+  const eu = sb.eu;
+  eu.eu_race_entry_uaf({ ids: 4, deleteRounds: 2, sprayCount: 8, reclaimObject: 'socketpair' });
+  expect('T19 reclaimObject!=rthdr58 beacons the in-clone gap (no silent rthdr58)',
+    !!findBeacon(sb.beacons, 'EU_RECLAIM', /object=socketpair/), 'reclaim dispatch honest');
+}
+
+// --- T20: eu_run beacon reports the fire config -----------------------------
+{
+  const sb = makeSandbox({ aliasMode: 'fixed' });
+  const eu = sb.eu;
+  eu.eu_run({ raceShape: 'entryUaf', ids: 4, deleteRounds: 2, sprayCount: 8 });
+  const run = findBeacon(sb.beacons, 'EU_RUN', /shape=entryUaf/);
+  expect('T20 RUN beacon reports mech/reqLayout/reclaim/sprayPhase + EU_TUNING',
+    !!run && /mech=thrCreate/.test(run.data) && /reqLayout=workerpark/.test(run.data) &&
+    /reclaim=rthdr58/.test(run.data) && /sprayPhase=postPoll/.test(run.data) &&
+    /waiters=18 requests=13/.test(run.data),
+    run ? run.data.slice(0, 100) : 'missing');
 }
 
 // ---------------------------------------------------------------------------
