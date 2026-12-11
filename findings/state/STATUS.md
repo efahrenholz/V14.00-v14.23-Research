@@ -3,6 +3,7 @@
 > **RULE: Every AI session that opens this repo MUST read this file before doing ANY work.**
 > **RULE: Every AI session MUST update this file before ending.**
 > **RULE: Read `DISCOVERIES.md` before researching anything — it lists proven facts that must NOT be re-investigated.**
+> **RULE: Read `FRONTIER.md` (same dir, one page) before quoting any NEXT from STATE.md — it records the corrected main path and the dead ledger. Update it whenever the main path moves.**
 > Update the `Last updated` line, the `Session log` at the bottom, and any section that changed.
 
 ---
