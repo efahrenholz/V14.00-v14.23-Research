@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST).
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place.
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -209,21 +209,31 @@ hangs are inherent to this bug class (Relapse's own README).
    (worker-park — the ONLY execution-proven park) says +0x10=sink; DISCOVERIES.md
    2026-12-05 records "AIO request struct: fd at +0x20, buf at +0x00, nbytes at
    +0x08" (corroborating +0x08=nbytes and +0x20=fd but CONTRADICTING on the buffer
-   offset, +0x00 vs +0x10); kernel.js says +0x08=buffer. All three agree fd@+0x20.
+   offset, +0x00 vs +0x10); kernel.js says +0x08=buffer. All three agree fd@+0x20 (kerneljs verified in code: kernel.js L1768 writes the fd at +0x20). Reviewer precision (2026-12-11): workerpark vs discoveries is only a contradiction if +0x10=sink and +0x00=buf are the SAME field — if they are distinct fields both live records hold, and the execution-proven park never wrote +0x00 (a blocked read needs no data pointer until unblock), so the offset matters only at completion; the 'discoveries' A/B specifically tests whether completion needs a data pointer at +0x00. kerneljs is the true outlier (nbytes at +0x10 vs +0x08 in both live records — two-against-one).
    The harness now carries all three as A/B options (`reqLayout:
    'workerpark'|'discoveries'|'kerneljs'`, default workerpark — the execution-proven
    one) with req0 hex beacons; the first boot settles which the 14.00 kernel accepts.
-7. **Child-thread mechanism (builder-flagged, 2026-12-11) — OPEN, load-bearing for
-   the race.** DISCOVERIES L49 "thr_new(455) BLOCKED even with valid params — crashes
-   ROP chain" and L287 "WebKit process is THREADLESS … thr_new returns -1. No second
-   thread to race" (2026-12-01) CONTRADICT L76 "thr_create(430) WORKS from WebKit
-   ROP chain … Thread IDs assigned 0x18E90, 0x18CAE" (2026-12-05) and STATE L5695
-   (thr_create enables the two-thread race); kernel.js L1263 also claims thr_new
-   "works on 14.00". The race was DESIGNED around thr_create, so the harness now
-   DEFAULTS to `childMechanism:'thrCreate'` (ucontext frame from STATE L5695-5697
-   offsets; the trampoline call shape is bench-side and the beacon dumps the frame +
-   return so the first boot confirms it), `thrNew` as the A/B. Resolution rides with
-   the bench fire — which mechanism actually spawns the child.
+7. **Child-thread mechanism (builder-flagged, 2026-12-11) — RESOLVED offline as
+   context-scoped; the fire beacon is the unit confirmation.** Not a flat
+   contradiction — three scoped readings of the same record: (a) 14.10 GAME context,
+   Oct corpus: thr_new WORKS (THREADING_ALIVE_14_10.md L258–268, probes 523a–c;
+   PROGRESS_AUDIT's infra row "thr_new(455) and thr_create(430) both confirmed
+   working"); (b) 14.00 WebProcess, Dec: thr_new DENIED — "BLOCKED even with valid
+   params — crashes ROP chain" (DISCOVERIES L49, 12-05), "THREADLESS… thr_new
+   returns -1" (L287, 12-01); thr_create WORKS from the WebKit ROP chain — "Thread
+   IDs assigned 0x18E90, 0x18CAE", -1 = the PS5 success convention (L76, 12-05;
+   STATE L5695, 11-29, ucontext offsets 14.00==14.10); (c) L287's blanket "no second
+   thread to race / entire kernel.js race chain inapplicable" verdict was superseded
+   IN THE SAME RECORD four days later: the EVF WAIT/DELETE race FIRED WITH A CHILD
+   twice in one fire (DISCOVERIES L85) plus the EVF UAF spray-after-delete with
+   child+thr_exit (L86) — the same over-generalization pattern as item #4's
+   "always −1" (one denied shape → verdict on the whole class). kernel.js L1264's
+   "thr_new … works on 14.00" is an unsourced REQUIREMENTS comment in a dormant
+   module, contradicted by L49's live test of the same ROP-chain shape. The fire
+   context is WebProcess-on-14.00, so the harness's `childMechanism:'thrCreate'`
+   default (ucontext frame from STATE L5695-5697) is right; `thrNew` stays as the
+   A/B and the CHILD beacon (mechanism + return + frame dump) confirms on our unit
+   at first fire. The stale DISCOVERIES L287 dead-end row is annotated in place.
 
 ---
 
