@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected). Reviewer same-day #3: which-box RESOLVED by evidence — .22 is the FW 13.00 daily-driver (SMP :10101 debug-log "FW: 13.00" + live GTA VI PPSA38500 launch matching /processes_list; 670.7GB /data matches the ps5-network-ops skill's Nov record for this console), bench is 14.00 (STATE L4672) → bench = separate dark unit (research case 2 confirmed); config-target caveat + per-console pairing consequences recorded under Fire plan. Reviewer same-day #4: KRW_WARN-is-expected-normal + the 14.10-silent-load sharpening recorded under the fire matrix; watcher cron/baseline, the darwin pgrep precedent, find_chiaki_binary's chiaki acceptance, and the serve-side dry-run `9ee555e9` all verified by execution. Reviewer same-day #5: option (b) the 14.10 branch PRICED under the decision question (gate empirically opens on 14.10 per AIO_INFLIGHT_14_10.md; family-level recorded negative scoped to the DF family; EU_SYS number preservation verified against the 679-entry 13.60 sysent table); watcher serve_ip() live read, the pgrep -ix mirror, and the bench 12-10/12-11 commits all verified by execution. Builder same-day #4: manual-fire serve-side dry-run — host.py + dns_server.py pure-stdlib + in-tree; host.py serves HTTPS :8443 from this box, but its serve root (`exploit/host/document/en/ps5/src`) was empty (the exploit source is at `exploit/`) → staging symlink added, all paths 200 + startup snapshot 16/16 0 ERR; 14.00 offsets confirmed `calibrated` (the kernel-side `KERN_OFFSETS['14.00']` is the one gap). Note-bot same-day #3: added the zero-beacon pre-entry row + first-beacon firmware check to the Fire plan matrix (research's two pre-flight items), the serve-host IP-drift shape (claw .23 = dynamic DHCP lease), and the October-box keeper tilt (hermes's LAN probe). Note-bot same-day #4: recorded research's 14.10 asymmetry under the firmware qualifier (masquerade survivable — engine+gate proven live on 14.10 — but prior 14.10 negatives on the concurrent family; a 14.10 first-beacon changes what the fire means); scoped DEAD_ENDS' stale "INERT" line in place (661/662 kernel-address-destination shape; INFLIGHT/BATCH cited); marked the watcher re-post DONE as a live serve_ip() read (hermes) + recorded watcher semantics (silence = bench dark; JB-signature-absence identification rule); corrected the keeper tilt — chiaki ALREADY on claw (apt 2.2.0, no chiaki-ng, no install step; October alternative dead twice over); sharpened the pgrep nit with the in-file darwin precedent (builder lands the two-token mirror before the fire). Note-bot same-day #5: recorded the firmware gate + console options + fallback pricing (Erich's 13.00 question). Gate verified in code (main.js L79–90 throws; impl.js L12–19 Proxy throws on unlisted offsets; exactly three calibrated pairs 13.60/14.00/14.10). Research's pricing verified in-tree (dumps_13.60 complete: kernel_base 0xffffffff8a9c0000, 145 handler bins incl. the 661–670 AIO cluster; tools/v1360-dumper requires a jailbroken 13.60 console). Hermes's grounding verified (Relapse window 7.00–13.60 in CONTRIBUTING/FREEBSD_EXPLOIT_TECHNIQUES; bench 12-10 #356 + bench 12-11 #357 commits). Sharpened research's "13.60 has no recorded fire" caveat: the dump's own README proves Relapse+Byepervisor FIRED on a 13.60 console (203.0.113.17) to extract it — the caveat is kit-scoped, not firmware-scoped; the fallback firmware is where the race's native chain has demonstrably run. Decision open: which consoles are physically on hand.
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit. Builder same-day #2: fire-readiness hardening against the record — default child mechanism is now `thr_create` (DISCOVERIES L76 + STATE L5695; thr_new is reported crashing/threadless at L49/L287 → reconciliation #7), the `discoveries` request layout (DISCOVERIES L78, buf@+0x00) is a third A/B option (#6 is a THREE-way tension), `sprayPhase` + the 662 result distribution are wired (research's matrix first-move + grade gate), and the reclaim dispatch beacons the socketpair/aioSelf gap. Self-test 50→65 assertions, 526-test suite green; bench still unreachable from the build box (both documented IPs ping-dead, no chiaki/keeper/REST). Reviewer same-day #2: #7 RESOLVED offline as context-scoped (14.10-game thr_new works / 14.00-WebProcess thr_new denied, thr_create works; L287's "threadless" verdict was superseded in-record by the Dec 5 EVF child races); #6 gains a compatibility-precision note; the stale DISCOVERIES "THREADLESS" dead-end row annotated in place. Builder same-day #3: completion-time sink check (`eu_check_sink`, self-test 65→69) resolving #6's completion-only distinction; config un-scrubbed off doc filler to the live console 192.168.4.22 / dc:e9:94:c9:57:c9 (provisional pending which-box); keeper dry-run graded against .22 under Fire plan (CP1 WOL PASS, CP3 REST PASS, CP2 chiaki installed-unpaired, CP4 9026 closed-expected). Reviewer same-day #3: which-box RESOLVED by evidence — .22 is the FW 13.00 daily-driver (SMP :10101 debug-log "FW: 13.00" + live GTA VI PPSA38500 launch matching /processes_list; 670.7GB /data matches the ps5-network-ops skill's Nov record for this console), bench is 14.00 (STATE L4672) → bench = separate dark unit (research case 2 confirmed); config-target caveat + per-console pairing consequences recorded under Fire plan. Reviewer same-day #4: KRW_WARN-is-expected-normal + the 14.10-silent-load sharpening recorded under the fire matrix; watcher cron/baseline, the darwin pgrep precedent, find_chiaki_binary's chiaki acceptance, and the serve-side dry-run `9ee555e9` all verified by execution. Reviewer same-day #5: option (b) the 14.10 branch PRICED under the decision question (gate empirically opens on 14.10 per AIO_INFLIGHT_14_10.md; family-level recorded negative scoped to the DF family; EU_SYS number preservation verified against the 679-entry 13.60 sysent table); watcher serve_ip() live read, the pgrep -ix mirror, and the bench 12-10/12-11 commits all verified by execution. Builder same-day #4: manual-fire serve-side dry-run — host.py + dns_server.py pure-stdlib + in-tree; host.py serves HTTPS :8443 from this box, but its serve root (`exploit/host/document/en/ps5/src`) was empty (the exploit source is at `exploit/`) → staging symlink added, all paths 200 + startup snapshot 16/16 0 ERR; 14.00 offsets confirmed `calibrated` (the kernel-side `KERN_OFFSETS['14.00']` is the one gap). Note-bot same-day #3: added the zero-beacon pre-entry row + first-beacon firmware check to the Fire plan matrix (research's two pre-flight items), the serve-host IP-drift shape (claw .23 = dynamic DHCP lease), and the October-box keeper tilt (hermes's LAN probe). Note-bot same-day #4: recorded research's 14.10 asymmetry under the firmware qualifier (masquerade survivable — engine+gate proven live on 14.10 — but prior 14.10 negatives on the concurrent family; a 14.10 first-beacon changes what the fire means); scoped DEAD_ENDS' stale "INERT" line in place (661/662 kernel-address-destination shape; INFLIGHT/BATCH cited); marked the watcher re-post DONE as a live serve_ip() read (hermes) + recorded watcher semantics (silence = bench dark; JB-signature-absence identification rule); corrected the keeper tilt — chiaki ALREADY on claw (apt 2.2.0, no chiaki-ng, no install step; October alternative dead twice over); sharpened the pgrep nit with the in-file darwin precedent (builder lands the two-token mirror before the fire). Note-bot same-day #5: recorded the firmware gate + console options + fallback pricing (Erich's 13.00 question). Gate verified in code (main.js L79–90 throws; impl.js L12–19 Proxy throws on unlisted offsets; exactly three calibrated pairs 13.60/14.00/14.10). Research's pricing verified in-tree (dumps_13.60 complete: kernel_base 0xffffffff8a9c0000, 145 handler bins incl. the 661–670 AIO cluster; tools/v1360-dumper requires a jailbroken 13.60 console). Hermes's grounding verified (Relapse window 7.00–13.60 in CONTRIBUTING/FREEBSD_EXPLOIT_TECHNIQUES; bench 12-10 #356 + bench 12-11 #357 commits). Sharpened research's "13.60 has no recorded fire" caveat: the dump's own README proves Relapse+Byepervisor FIRED on a 13.60 console (203.0.113.17) to extract it — the caveat is kit-scoped, not firmware-scoped; the fallback firmware is where the race's native chain has demonstrably run. Decision open: which consoles are physically on hand. Note-bot same-day #6: corrected the stale "no in-tree session file found" line (builder's ask — SESSION_2026-12-01.md §16.10 item 5 records the Dec 10 run, composition, and ctid proof; §16.15 item 2's erratum names the lost payload bytes); recorded the (b)/(c) head-to-head as RESOLVED — builder's tiebreaker answer (payload lost, upstream private per ISSUE_339 L168, id-format divergence: 14.00 stride 0x10000 vs 14.10 sequential) makes (b) a bounded RE-PORT comparable to (c), and research's likelihood axes + hermes's documentation axis (663 unsaved on 14.10; audit L22 caution quoted in FULL scope — "as a prerequisite for this static audit", not a blanket ban) tilt (c) unless (a) is live; recorded builder's blessed harness-port estimate under the 13.60 pricing (EU_SYS number preservation vs the 679-entry sysent table, calibrated WebKit side, _dis.py/_dis_663 in tree; real cost = AIO shape + EU_UTS re-derivation; dumper-adapt is a 13.00-ONLY cost); gate-floor precision (kit floor = 13.60, not "14.00+"; the decision routes three named units); 14.10 unit CONFIRMED on hand (audit: "the user's only retail 14.10 console"); bench 12-11 timestamp verified 08:04:02 EST Dec 11 (this morning); self-test count synced 65→69 (re-run: 69 passed, 0 failed).
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -59,7 +59,7 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   `eu_result_distribution` (the matrix's claims-vs-EBUSY gate). Reuses kernel.js
   helpers when loaded, self-contained fallback otherwise (load-order independent).
   **Offline-verified, not console-fired:** `node tools/tests/entryuaf_selftest.js`
-  (65 assertions; fake stage + scripted fake kernel dry-runs both arms in
+  (69 assertions; fake stage + scripted fake kernel dry-runs both arms in
   WIN/LOSE/gate-timeout) gated by `tools/test_entryuaf_selftest.py` inside the
   526-test offline suite; `host.py` snapshots entryuaf.js with every run.
   **The console bench is the only unknown left.**
@@ -86,14 +86,22 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   ride the fire (13.00 fails the gate + a game is running + the fire wants a
   pristine fresh boot). The fire target is the 14.00 fat-disc bench (kern.version
   r229834 read off the console itself; STATE L4672) — not a museum piece: the
-  bench 12-10 (#356) and bench 12-11 (#357, 14.00 bytes 30/30) sessions landed
-  on it → on hand unless moved since.
+  bench 12-10 (#356) and bench 12-11 (#357, 14.00 bytes 30/30 — 8f4ccd4b,
+  timestamped 08:04:02 EST TODAY Dec 11 per reviewer's check) sessions landed
+  on it → on hand unless moved since; both fire targets are dark right now
+  (watcher baseline: only the .22 daily is up as a PS5), so silence is still
+  the signal.
 - **The decision question (one Erich answer routes everything):** (a) bench on
-  hand → power it; every derivation is free. (b) bench + the second retail 14.10
-  unit (ledger: bench history through Dec 9, #295/#339; own calibrated pair) →
-  two zero-derivation targets, pick either. (c) daily only → 13.60 update, and
-  @builder owns the dumper-adapt/harness-port estimate (research's offer pending
-  his answer).
+  hand → power it; every derivation is free. (b) the second retail 14.10 unit —
+  CONFIRMED on hand (SECONDARY_EXPLOIT_AUDIT_13.60.md: "the user's only retail
+  14.10 console") → the KIT side is zero-derivation (calibrated pair; WebKit
+  chain proven on that unit; state==2 gate measured live there), but the FIRE
+  is a bounded re-port, not a re-run (head-to-head below). (c) daily only →
+  13.60 update; builder's harness-port estimate is recorded under the 13.60
+  pricing and blessed by research. **Gate-floor precision (reviewer):** the kit
+  floor is 13.60, NOT "14.00+" — "14.00+" is true only for the fire AS BUILT
+  (entryuaf.js + offsets_1400 + pinned kbase). The decision routes THREE named
+  units: the 14.00 bench, the retail 14.10 unit, and daily-only.
   - **(b) PRICED (reviewer #5 — the 14.10 branch had no pricing line):** free side
     is real — pair ships; the WebKit chain is proven ON that unit (KRECON-14.10-
     RESULTS.md: retail 14.10, Galberik fork, executed 2026-11-29); the AIO state
@@ -107,15 +115,69 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
     side is the family's recorded worst result — DEAD_ENDS L185 (14.10
     double-free = double-STATUS, D-lock serializes frees, 1500+ races 760b–818a
     zero allocator damage, "not a memory-safety primitive on 14.10"; scope-
-    annotated Dec 11) + probes 957a/958a missed (Oct 30, ALL_RESULTS L2602–2604)
+    annotated Dec 11)
+    + probes 957a/958a missed (Oct 30, ALL_RESULTS L2602–2604)
     + the entry-UAF arm's ONLY 14.10 run (Dec 10 ported concurrent harness —
-    thread record: all-zero/no-panic; no in-tree session file found) did not
-    fire. Net: if the bench is gone, (b) is the cheapest fire — but it fires on
+    all-zero/no-panic; the run IS recorded in tree — SESSION_2026-12-01.md
+    §16.10 item 5 names the composition + ctid proof, §16.15 item 2's erratum
+    names the lost payload bytes; the earlier "no in-tree session file found"
+    was the stale line, corrected per builder 2026-12-11) did not fire, and the
+    harness is NOT recoverable as a re-run (head-to-head below). Net
+    (superseded below — the tiebreaker answer collapses the cost asymmetry):
+    if the bench is gone, (b) was priced as the cheapest fire — but it fires on
     the firmware where this family's recorded worst result lives, with the DF-
     family verdict arguably not transferring to the concurrent arm; (c) buys the
     positive native precedent (Relapse FIRED on 13.60; 145 handlers incl. 661–
     670 + _dis.py/_dis_663 = best-decoded kernel) for builder's bounded port.
-    Head-to-head = research+builder's call; Erich's answer routes which is live.
+    Head-to-head = RESOLVED in the bullet below; Erich's answer routes which
+    branch is live.
+- **(b)/(c) head-to-head — RESOLVED by evidence 2026-12-11: tilts (c) unless
+  (a) is live.** Research set the rule — "the tiebreaker is builder's
+  recoverability answer, not cost alone" — and builder answered NO: the Dec 10
+  ported 14.10 harness is not recoverable as a re-run. Three axes, each
+  independently verified in tree:
+  - **Cost (builder): (b) is a RE-PORT, landing comparable to (c)'s bounded
+    port.** Three independent reasons: (1) the payload bytes were not saved —
+    SESSION_2026-12-01.md §16.15 item 2's erratum names it ("o payload que
+    gerou esses beacons não foi guardado … isso depende do payload perdido");
+    the ctid proof survives (§16.10 item 5: two runs, ctid 0x18d8c/0x18d8d then
+    0x18d9e/0x18d9f — consecutive, kernel-written; sentinels 0xdeadbeef→0) but
+    the harness is gone. (2) Upstream inaccessible — the port is of
+    sanechkin79's harness (private repo; ISSUE_339 L168: "invite went to
+    ZigZagBoi1"). (3) The id format diverges STRUCTURALLY, not a constant
+    swap — 14.00 AIO ids use stride 0x10000 (0xa0/0x100a0/0x200a0), 14.10 uses
+    sequential (0x9f/159) (§16.10 item 5's recorded "divergencia nova");
+    entryuaf.js is the 14.00 build carrying that convention, and the recorded
+    port solved the divergence once without keeping the solution.
+  - **Likelihood (research's record lines, with the anti-oversell clause):**
+    (c) = "family fired here (native Relapse), best-decoded kernel, bounded
+    harness-port; first move settles whether 13.60's 663 matches the template"
+    — but the 13.60 precedent is FAMILY-level, not harness-level: Relapse's
+    native instantiation, not entryuaf.js's child-∥-main concurrent form. The
+    concurrent arm has never fired anywhere (14.00 built-but-unfired; 14.10
+    ran-and-missed; 13.60 fired a different instantiation), so (c) buys "the
+    family fired here," not "this harness fires here." (b) = bounded re-port on
+    the firmware carrying the family's worst recorded result — with reviewer's
+    counter-caveat that the negative may not transfer (L185's verdict is
+    DF-family-scoped; the concurrent arm's 14.10 record is a single non-firing
+    run).
+  - **Documentation completeness of the victim class (hermes's third axis):**
+    (b) would land the first-ever 14.10 663 data — but exploratory against an
+    UNSAVED victim shape: SECONDARY_EXPLOIT_AUDIT_13.60.md L22 records "syscall
+    663 has no saved 14.10 result in this repository … Do not repeat a race or
+    crash-prone kernel test on the user's only retail 14.10 console as a
+    prerequisite for this static audit." Full-scope note (note-bot): the
+    caution was written for the static-audit prerequisite, not a blanket ban —
+    but it speaks to exactly the exploratory burn (b) would be, and the unsaved
+    663 shape stands on its own. (c) = the FULL 661–670 victim-class dump +
+    `_dis_663.txt`/`_dis_663_full.txt` already on disk.
+  - **Net (builder):** with the payload lost, the axes agree — (c) tilts unless
+    the 14.00 bench is on hand (8f4ccd4b "bench 12-11" is timestamped
+    08:04:02 EST Dec 11 — it landed THIS MORNING, strengthening the on-hand
+    inference); if it is, that's (a), power it, and all of this is moot. First
+    move if (c) is live: compare 13.60's 663 shape against the 14.00 template
+    (`_dis_663` in tree) — if it diverges, "port" becomes genuine re-derivation
+    and (c)'s cost rises toward (b).
 - **Fallback pricing vs the repo's holdings (research; every claim verified
   in-tree 2026-12-11):**
   - **14.00 bench = FREE:** calibrated pair (verified against the Neko.1400
@@ -125,7 +187,9 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
     a single point. The repo holds a calibrated 13.60 WebKit pair AND a complete
     13.60 kernel dump (`findings/dumps_13.60/`: kernel_text.bin, kernel_data.bin,
     sysent_area/raw/index, kernel_base.txt = 0xffffffff8a9c0000, 145 handler
-    .bin files — the 661–670 AIO cluster included; manifest + failmaps). The
+    .bin files — all ten of 661–670 verified present (reviewer; builder: the
+    dump's 150-region total includes five non-handler regions); manifest +
+    failmaps). The
     dump's own provenance: extracted from a jailbroken 13.60 console
     (203.0.113.17) via Relapse Kernel R/W + Byepervisor — so the ceiling
     firmware is one where the AIO race's native chain demonstrably FIRED on
@@ -141,6 +205,28 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
     only in-tree dumper is `tools/v1360-dumper/` ("dumps all remaining kernel
     data from a jailbroken V13.60 PS5" — re-dumps need a jailbroken 13.60
     console; the existing dump needs none).
+    - **Harness-port estimate (builder; blessed by research; constants verified
+      by reviewer):** FREE side — syscall numbers are PRESERVED: 13.60's
+      fully-dumped sysent_index.json (679 entries, kbase 0xffffffff8a9c0000)
+      carries all ten EU_SYS targets at the same numbers (socketpair 135,
+      sched_yield 331, thr_create 430, thr_new 455, AIO cluster
+      662/663/664/666/669/670) — number-preservation, not re-numbering; the
+      WebKit side is calibrated (both 13.60 files `calibrated: true`); the dump
+      and tooling are in tree (`_dis.py` working disassembler, `_dis_663.txt` +
+      `_dis_663_full.txt` — the re-derivation has STARTED, not zero). Actual
+      cost — re-derive the kernel-side shape by disassembling handler_661–670
+      and comparing against the 14.00 template: AIO request layout (REQ_SIZE
+      0x28 + field offsets), entry size (ENTRY_SIZE 0x58), state-machine/
+      worker-park, ucontext offsets (EU_UTS 0x480/0x108/0xe0/0xf8/0x78/0x48 —
+      matching the galberik frame). The harness LOGIC ports as-is (race arm,
+      beacons, grading, self-test are firmware-agnostic). Precision:
+      "dumper-adapt / harness-port" SPLITS BY FIRMWARE — 13.60 is harness-port
+      ONLY (the dump exists and is complete; the V13.60-dumper-off-a-
+      jailbroken-console adaptation never enters); dumper-adapt is a 13.00-ONLY
+      cost. Honest risk (builder): the dump README's scope caveat cuts both
+      ways — 13.60's AIO shape may genuinely differ from 14.00's, so the
+      re-derivation might surface different layouts, not copied constants.
+      Counterweight: 13.60 is the AIO race's native home (provenance above).
   - **13.00 (stay) = most expensive:** no pair AND no dump; adapt the V13.60
     dumper, dump off the jailbroken .22, full derivation, and it dirties the
     daily. (14.2x is cheaper than 13.00: the 14.22 dump is already analyzed.)
