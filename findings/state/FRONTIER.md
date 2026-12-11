@@ -1,6 +1,6 @@
 # FRONTIER — one-page current state
 
-**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed).
+**Last updated:** 2026-12-11 by note-bot (from the PS5-14.00-JB discussion; STATE.md tail, SESSION_2026-12-01.md, STATUS.md Dec 7, #357–#361). Builder same-day: recorded the BUILT harness under Main path + added reconciliation #6. Reviewer same-day: reconciliation pass — items 1–4 resolved (#3 fixed in PROGRESS_AUDIT.md), #6 half-resolved (socketpair erratum patched; reqLayout gains a live corroboration, first-boot A/B still owed). Note-bot same-day #2: recorded the Fire plan (DF-first order, outcome→decision matrix, win-condition grading, .bak-commit obligation, fire modes) and annotated the DF arm's grade as external-REPORTED until fired on our unit.
 
 > **RULE: read this before quoting any NEXT.** This project's recurring failure mode
 > is citing a stale NEXT as if it were live: the Dec 1–7 pivot chased the ranked-#1
@@ -47,8 +47,10 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   arms over shared machinery — `eu_race_entry_uaf()` (this NEXT: prime pool →
   state==2 gate → child 662 ∥ main feed across M ids → 128-class RTHDR reclaim →
   alias + walkCounter detect → post-win handoff to the Relapse chain) and
-  `eu_df_delete_delete()` (the PROVEN 5/6 double-free, STATE L5702: count=2 →
-  settle → child 662(id0) ∥ parent 662(id0)). Knobs in `EU_DEFAULTS` (M ids,
+  `eu_df_delete_delete()` (the 5/6 double-free, STATE L5702: count=2 → settle →
+  child 662(id0) ∥ parent 662(id0) — grade: EXTERNAL INTEL / REPORTED, i.e.
+  sanechkin's retail unit, sentinel-verified, no raw bytes in this tree, until
+  fired on OUR unit with raw bytes; promoting it is the DF arm's first purpose). Knobs in `EU_DEFAULTS` (M ids,
   K rounds, spray count, feed strategy, reqLayout, childMechanism, reclaimObject);
   Relapse's published provisioning in `EU_TUNING`. Reuses kernel.js helpers when
   loaded, self-contained fallback otherwise (load-order independent).
@@ -57,6 +59,54 @@ pinned, stable across boots; AF_ROUTE raw-byte leak grade S on 14.00 (#357/#360/
   WIN/LOSE/gate-timeout) gated by `tools/test_entryuaf_selftest.py` inside the
   526-test offline suite; `host.py` snapshots entryuaf.js with every run.
   **The console bench is the only unknown left.**
+
+## Fire plan (settled 2026-12-11 — research's order + matrix, hermes's readiness pass; @builder owns the fire)
+
+- **Order: DF arm first, entry-UAF second. Fire both.** The DF arm validates the
+  shared machinery (prime→submit→spawn→662-spam→per-id result words→RTHDR reclaim→
+  alias detect→POSTWIN handoff) end-to-end on our bench with raw bytes before
+  reboot-cycles go to the tighter race; it promotes the external 5/6 to
+  PROVEN-on-our-unit; it skips the state==2 gate (settles to 3,3), so a DF win
+  calibrates reqLayout + result-word decoding before the entry-UAF gate depends
+  on them. First-boot reqLayout A/B (`eu_run({reqLayout:'kerneljs'})`, req0 hex
+  beacons) rides along — reconciliation #6's belt-and-braces.
+- **Win condition = the grade, not survival** (Dec 10 14.10 precedent:
+  all-zero/no-panic with sentinel proof is not a win): alias marker (detect A,
+  PRIMARY) + walkCounter witness (detect B, diagnostic). Per entryuaf.js's own
+  header (L44–49): a post-race spray means the touch already happened, so
+  **wc==0 is EXPECTED even on a win**; wc>0 would prove the free→touch window is
+  catchable from the main thread. Do not grade a win as a loss on wc==0.
+- **Outcome→decision matrix (entry-UAF arm)** — grade the fire against THIS,
+  don't re-derive the LOSE taxonomy after the fact:
+  - **WIN (alias + wc dec):** handoff to the Relapse chain; next task = bench-side
+    oid-steering wiring (flipOidKind/steerOidWindow live in
+    exploit.sysctl_port.bak); the scene's "Prolapse odds ~0" verdict gets an
+    in-tree counter-datapoint.
+  - **GATE TIMEOUT:** read the raw GATE words BEFORE concluding "pool idle" — the
+    `(word & 0xff) === state-2` encoding is inferred from the worker-park readings
+    (STATE L6180); the first boot's beacons are its calibration. If idleness
+    confirms: the proven park shape (8 blocked reads → 2 parked + 6 pending,
+    live-verified Nov 29) via `primeReady`↑ / feed strategy.
+  - **Race fires (662 claims, dst≠EBUSY) but no alias:** reclaim/timing miss →
+    `sprayCount`↑, `deleteSpacingUs` spread, `reclaimObject` A/B (rthdr58 /
+    socketpair / aioSelf). First knob (research): move the reclaim spray BEFORE
+    the post-race poll — the 664 poll is kernel work sitting between the
+    double-free and the reclaim. Knob-level change, not a rewrite.
+  - **All-EBUSY at state==2:** contradicts the sys_662.md tie-out → suspect
+    feed-never-completed or wrong reqLayout (the req0 hex beacons settle it).
+  - **Console hang mid-fire:** expected, not failure — the Nov 29 DF validator
+    hung the console on exactly this victim class (AIO read on socketpair,
+    cycle-2 wedge). A hang with the child's spam in flight IS data; reboot per
+    the runbook.
+- **Session obligation (hermes):** commit the .bak set (actorA_sleep, actorB2,
+  entryuaf validator, sysctl_port) in the fire session — otherwise the next
+  session reconstructs the post-win wiring from prose, the exact failure mode
+  this record keeps correcting.
+- **Fire mode (pending @orchestrator / Erich):** (a) manual bench session per the
+  runbook — the current workflow; or (b) re-enable the `ps5-remote/` keeper
+  (Chiaki screen + controller over LAN, WOL wake, screenshot-based crash/freeze
+  detection, auto-relaunch, REST API; real committed logs since 2026-10-20) and
+  run the fire as a supervised overnight iteration.
 
 ## Dead ledger — do not rebuild
 
@@ -158,4 +208,5 @@ hangs are inherent to this bug class (Relapse's own README).
 
 *Supersede-by-edit: whoever moves the main path updates this file and the Last
 updated line. It exists so no future session has to reconstruct the frontier from
-four overlapping dated docs.*
+four overlapping dated docs. After the bench fire: grade the outcome against the
+Fire plan matrix — do not re-derive the LOSE taxonomy from the log.*
